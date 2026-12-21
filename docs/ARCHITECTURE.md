@@ -102,4 +102,12 @@ The test plan is derived from the findings through `testplan.RULE_TEMPLATES`,
 one template per rule. A rule without a template would be silently dropped
 from the plan, so a test asserts that the two tables agree.
 
-Planned interfaces: Analyzer, FindingStore, ModelProvider, TestPlanGenerator.
+## Model adapters
+
+`rasgulla.adapters` defines the `ModelAdapter` protocol: a `name` and a `generate_test_plan(findings)` method that turns findings into a local test plan. Two adapters ship by default:
+
+- `static` — deterministic, offline, no model or network. Uses `testplan.build_test_plan` with fixed templates per rule.
+- `null` — produces an empty plan.
+- `local-model` — discovers an installed local model slot through `model_store.discover_slots`, starts the slot's server with `model_store.ModelServer`, and asks the locally served model to write a test-plan entry for each finding. Reports a clear error when no slot is registered.
+
+The `CLI --adapter` flag selects the adapter; `static` is the default. The weights, manifests and server commands live outside the repository in the model store, and nothing in this module names a provider, model or endpoint.
