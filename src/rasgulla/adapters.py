@@ -105,9 +105,16 @@ class LocalModelAdapter:
             f"OWASP LLM: {owasp or '(none)'}\n"
         )
 
+    # The plan entry is short structured text; capping the generation keeps
+    # one finding from consuming an unbounded budget.
+    MAX_PLAN_TOKENS = 512
+
     @staticmethod
     def _plan_entry(client, finding: dict) -> dict:
-        answer = client.complete(LocalModelAdapter._build_prompt(finding))
+        answer = client.chat(
+            [{"role": "user", "content": LocalModelAdapter._build_prompt(finding)}],
+            max_tokens=LocalModelAdapter.MAX_PLAN_TOKENS,
+        )["content"]
         lines = [line.strip() for line in answer.strip().splitlines() if line.strip()]
         objective = ""
         steps: list[str] = []

@@ -324,7 +324,7 @@ class ClientTests(LocalServerCase):
     def test_the_client_asks_the_model_and_returns_the_answer(self):
         client = LocalModelClient(self.base_url, "primary")
 
-        answer = client.complete("what is the model")
+        answer = client.complete("what is the model")  # rasgulla: ignore
 
         self.assertEqual(answer, "answer to what is the model")
 
